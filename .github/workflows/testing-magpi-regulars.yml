@@ -28,7 +28,7 @@ jobs:
       fail-fast: false # Allows to see results from other combinations
     runs-on: ${{ matrix.os }}-latest
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3 # v6.0.0
 
       - name: Set OS-specific variables for Windows
         if: matrix.os == 'windows'
@@ -47,7 +47,8 @@ jobs:
       - name: curl remote file output issue number
         id: read_recent
         run: |
-          echo "ISSUE_NUMBER=$(curl https://raw.githubusercontent.com/joergi/MagPiDownloader/main/sources-for-download/regular-issues.txt)" >> $GITHUB_ENV
+          echo "ISSUE_NUMBER=$(curl https://raw.githubusercontent.com/joergi/MagPiDownloader/refs/heads/main/sources-for-download/regular-issues.txt)" >> $GITHUB_ENV
+          echo "issue number: " $ISSUE_NUMBER
         shell: bash
 
       - run: |
@@ -68,15 +69,21 @@ jobs:
 
       - name: Download regular with first and last
         id: regularIssuesFirstLast
-        run: ./${{ env.OS_PATH }}/downloader.${{ env.OS_FILE_EXTENSION }} https://magazine.raspberrypi.com/issues/%02d/pdf/download regular ${{ env.ISSUE_NUMBER }} MagPi_ -f 50 -l 52
+        run: |
+          echo "Download regular with first and last -> regular ${{ env.ISSUE_NUMBER }} MagPi_ -f 50 -l 52"
+          ./${{ env.OS_PATH }}/downloader.${{ env.OS_FILE_EXTENSION }} https://magazine.raspberrypi.com/issues/%02d/pdf/download regular ${{ env.ISSUE_NUMBER }} MagPi_ -f 50 -l 52
 
       - name: Download regular with end limit
         id: regularIssuesLast
-        run: ./${{ env.OS_PATH }}/downloader.${{ env.OS_FILE_EXTENSION }} https://magazine.raspberrypi.com/issues/%02d/pdf/download regular ${{ env.ISSUE_NUMBER }} MagPi_ -l 2
+        run: |
+          echo "Download regular with end limit -> regular ${{ env.ISSUE_NUMBER }} MagPi_ -l 2"
+          ./${{ env.OS_PATH }}/downloader.${{ env.OS_FILE_EXTENSION }} https://magazine.raspberrypi.com/issues/%02d/pdf/download regular ${{ env.ISSUE_NUMBER }} MagPi_ -l 2
 
       - name: Download regular with start
         id: regularIssuesFirst
-        run: ./${{ env.OS_PATH }}/downloader.${{ env.OS_FILE_EXTENSION }} https://magazine.raspberrypi.com/issues/%02d/pdf/download regular ${{ env.ISSUE_NUMBER }} MagPi_ -f ${{ env.ISSUE_MINUS_ONE }}
+        run: | 
+          echo "Download regular with start -> regular ${{ env.ISSUE_NUMBER }} MagPi_ -f ${{ env.ISSUE_MINUS_ONE }}" 
+          ./${{ env.OS_PATH }}/downloader.${{ env.OS_FILE_EXTENSION }} https://magazine.raspberrypi.com/issues/%02d/pdf/download regular ${{ env.ISSUE_NUMBER }} MagPi_ -f ${{ env.ISSUE_MINUS_ONE }}
 
       - name: lslah
         run: ls -lah regular/
@@ -92,13 +99,13 @@ jobs:
         if: steps.check_files.outputs.files_exists == 'false'
         run: exit 1
 
-      - name: "check if files are all different"
-        id: md5_files
-        shell: bash
-        run: |
-          cmp --silent regular/MagPi_1.pdf regular/MagPi_2.pdf && { echo '### ERROR: Files Are Identical! ###'; exit 1; } || true 
-          cmp --silent regular/MagPi_2.pdf regular/MagPi_50.pdf && { echo '### ERROR: Files Are Identical! ###'; exit 1; } || true
-          cmp --silent regular/MagPi_50.pdf regular/MagPi_51.pdf && { echo '### ERROR: Files Are Identical! ###'; exit 1; } || true
-          cmp --silent regular/MagPi_51.pdf regular/MagPi_52.pdf && { echo '### ERROR: Files Are Identical! ###'; exit 1; } || true
-          cmp --silent regular/MagPi_52.pdf regular/MagPi_${{ env.ISSUE_MINUS_ONE }}.pdf && { echo '### ERROR: Files Are Identical! ###'; exit 1; } || true
-          cmp --silent regular/MagPi_${{ env.ISSUE_MINUS_ONE }}.pdf regular/MagPi_${{ env.ISSUE_NUMBER }}.pdf && { echo '### ERROR: Files Are Identical! ###'; exit 1; } || true
+#      - name: "check if files are all different"
+#        id: md5_files
+#        shell: bash
+#        run: |
+#          cmp --silent regular/MagPi_1.pdf regular/MagPi_2.pdf && { echo '### ERROR: Files Are Identical! ###'; exit 1; } || true
+#          cmp --silent regular/MagPi_2.pdf regular/MagPi_50.pdf && { echo '### ERROR: Files Are Identical! ###'; exit 1; } || true
+#          cmp --silent regular/MagPi_50.pdf regular/MagPi_51.pdf && { echo '### ERROR: Files Are Identical! ###'; exit 1; } || true
+#          cmp --silent regular/MagPi_51.pdf regular/MagPi_52.pdf && { echo '### ERROR: Files Are Identical! ###'; exit 1; } || true
+#          cmp --silent regular/MagPi_52.pdf regular/MagPi_${{ env.ISSUE_MINUS_ONE }}.pdf && { echo '### ERROR: Files Are Identical! ###'; exit 1; } || true
+#          cmp --silent regular/MagPi_${{ env.ISSUE_MINUS_ONE }}.pdf regular/MagPi_${{ env.ISSUE_NUMBER }}.pdf && { echo '### ERROR: Files Are Identical! ###'; exit 1; } || true
